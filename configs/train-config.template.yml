@@ -1,0 +1,123 @@
+base_model: ${base_model}
+model_type: ${model_type}
+tokenizer_type: ${tokenizer_type}
+torch_dtype: bfloat16
+
+report_to: none
+
+load_in_8bit: false
+load_in_4bit: false
+strict: false
+
+chat_template: chatml
+datasets:
+    - path: ${training_data}
+      type: chat_template  # changed from sharegpt
+
+      field_messages: conversations  # trying this because the template expects "messages" but they're called "conversations" in the current data
+      message_property_mappings:
+        role: from
+        content: value
+      roles:
+        assistant:
+          - gpt
+        user:
+          - human
+
+test_datasets:
+    - path: ${validation_data}
+      type: chat_template  # changed from sharegpt
+      split: train
+
+      field_messages: conversations  # trying this because the template expects "messages" but they're called "conversations" in the current data
+      message_property_mappings:
+        role: from
+        content: value
+      roles:
+        assistant:
+          - gpt
+        user:
+          - human
+
+dataset_processes: ${dataset_processes}
+
+dataset_prepared_path: ${prepped_data}
+output_dir: ${checkpoint}
+
+sequence_len: ${sequence_len}
+sample_packing: true
+pad_to_sequence_len: true
+
+adapter:
+lora_model_dir:
+lora_r:
+lora_alpha:
+lora_dropout:
+lora_target_linear:
+lora_fan_in_fan_out:
+
+# wandb_project: Axolotl_FINAL
+# wandb_entity: hajmola
+wandb_watch:
+# wandb_name:  SPIRE_FULL_v6
+wandb_log_model:
+
+seed: ${seed}
+
+gradient_accumulation_steps: ${gradient_accumulation_steps}
+micro_batch_size: ${micro_batch_size}
+eval_batch_size: ${eval_batch_size}
+num_epochs: ${num_epochs}
+optimizer: ${optimizer}
+lr_scheduler: ${lr_scheduler}
+learning_rate: ${learning_rate}
+max_grad_norm: ${max_grad_norm}
+embedding_lr_scale: ${embedding_lr_scale}
+
+train_on_inputs: ${train_on_inputs}
+group_by_length: false
+
+bf16: true
+fp16: false
+tf32: true
+
+# why are the precision options so confusing?
+bfloat16: true
+float16: false
+float32: false
+
+auto_resume_from_checkpoints: true
+gradient_checkpointing: true
+early_stopping_patience:
+resume_from_checkpoint:
+local_rank:
+logging_steps:
+xformers_attention:
+flash_attention: true
+
+plugins:
+  - axolotl.integrations.liger.LigerPlugin
+liger_rope: true
+liger_rms_norm: true
+liger_glu_activation: true
+liger_layer_norm: true
+liger_fused_linear_cross_entropy: true
+
+warmup_steps: ${warmup_steps}
+eval_steps: ${eval_steps}
+eval_sample_packing: ${eval_sample_packing}
+eval_table_size:
+save_steps: ${save_steps}
+load_best_model_at_end: true
+save_total_limit: 1
+debug:
+deepspeed: ${deepspeed_config}  # /configs/zero_stage3.json
+weight_decay: ${weight_decay}
+fsdp:
+fsdp_config:
+tokens: # extra tokens to be added to the vocab
+  - <|im_start|>
+special_tokens:
+  bos_token: <s>
+  eos_token: <|im_end|>
+  unk_token: <unk>

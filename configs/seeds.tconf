@@ -1,0 +1,93 @@
+global {
+
+    ducttape_experimental_imports=true
+    ducttape_experimental_submitters=true
+    ducttape_experimental_multiproc=true
+
+    ducttape_output=/path/to/outputs/tune-dsus
+
+    submitter=slurm_srun
+    account=epor32
+    prep_partition=gpp
+    prep_qos=gp_ehpc
+    prep_time="1:00:00"
+    prep_cpus_per_task=64
+
+    train_partition=acc
+    train_qos=acc_ehpc
+    train_time="24:00:00"
+    train_cpus_per_task=80
+    train_gres="gpu:4"
+    train_ntasks=1
+
+    prep_config_template=/path/to/configs/prep-config.template.yml
+    train_config_template=/path/to/configs/train-config.template.yml
+
+    # base_model depends on model size, but I wish it didn't.
+    # Oh well
+    model_dir=/gpfs/projects/epor32/bpop/models/
+    base_model=(
+        BaseModel:
+            qwen3_0_6B_base_5k=/models/qwen3-0.6B-base-extended-5k
+            qwen3_0_6B_base_1k=/models/qwen3-0.6B-base-extended-1k
+            qwen3_0_6B_base_500=/models/qwen3-0.6B-base-extended-500
+            qwen3_0_6B_base_orth_a_5k=/models/qwen3-0.6B-base-orth-a-extended-5k
+            eurollm_9B_base_5k=/models/EuroLLM-9B-extended
+    )
+    model_type=Qwen3ForCausalLM
+    tokenizer_type=Qwen2TokenizerFast
+
+    training_data_dir=/path/to/mlstok-five-seeds/
+    validation_data_dir/path/to/mlstok-five-seeds-valid/
+    training_data=(
+        TokenizerSeed:
+            a=/training-data/a.jsonl
+            b=/training-data/b.jsonl
+            c=/training-data/c.jsonl
+            d=/training-data/d.jsonl
+            e=/training-data/e.jsonl
+            whisper_b=/training-data/whisper_b.jsonl
+            pool=/training-data/pool-train.jsonl
+            a_1000=/training-data/a-1k-train.jsonl
+            a_500=/training-data/a-500-train.jsonl
+    )
+    validation_data=(
+        TokenizerSeed:
+            a=/validation-data/a.jsonl
+            b=/validation-data/b.jsonl
+            c=/validation-data/c.jsonl
+            d=/validation-data/d.jsonl
+            e=/validation-data/e.jsonl
+            whisper_b=/validation-data/whisper_b.jsonl
+            pool=/validation-data/pool-valid.jsonl
+            a_1000=/validation-data/a-1k-valid.jsonl
+            a_500=/validation-data/a-500-valid.jsonl
+    )
+
+    sequence_len=(SequenceLength: 2048 4096)
+
+    dataset_processes=64
+
+    image=/path/to/axolotl-12.2-cuda-12.4.sif
+    hf_cache=/path/to/hf-cache/
+    tmp_dir=/path/to/tmp/
+    deepspeed_config="/path/to/configs/zero_stage3.json"
+
+    gradient_accumulation_steps=(GradientAccumulationSteps: 12)
+    micro_batch_size=(MicroBatchSize: 12)
+    eval_batch_size=(EvalBatchSize: 12)
+    num_epochs=(NumEpochs: 20 10 5)
+    learning_rate=(LearningRate: 6e-7 1e-6 1e-5 1e-7 1e-4 5e-4 5e-5)
+    train_on_inputs=(TrainOnInputs: false true)
+    optimizer=(Optimizer: adamw_torch_fused adamw_torch)
+    lr_scheduler=(LRScheduler: cosine constant_with_warmup)
+
+    warmup_steps=(WarmupSteps: 100)
+    eval_steps=(EvalSteps: 400 100 50)
+    save_steps=(SaveSteps: 400 100 50)
+    weight_decay=(WeightDecay: 0.01)
+    max_grad_norm=(MaxGradNorm: 0.5 0.25 0.125)
+    embedding_lr_scale=(EmbeddingLRScale: 1.0 2.0 10.0 100.0 1000.0)
+
+    eval_sample_packing=(EvalSamplePacking: true false)
+}

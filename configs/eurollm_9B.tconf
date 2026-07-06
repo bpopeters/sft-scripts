@@ -1,0 +1,75 @@
+global {
+
+    ducttape_experimental_imports=true
+    ducttape_experimental_submitters=true
+    ducttape_experimental_multiproc=true
+
+    ducttape_output=/path/to/outputs/eurollm-9B-asr-outputs
+
+    submitter=slurm_srun
+    account=epor32
+    prep_partition=gpp
+    prep_qos=gp_ehpc
+    prep_time="1:00:00"
+    prep_cpus_per_task=64
+
+    train_partition=acc
+    train_qos=acc_ehpc
+    train_time="24:00:00"
+    train_cpus_per_task=80
+    train_gres="gpu:4"
+    train_ntasks=1
+
+    prep_config_template=/path/to/repo/configs/prep-config.template.yml
+    train_config_template=/path/to/repo/configs/train-config.template.yml
+
+    # base_model depends on model size, but I wish it didn't.
+    # Oh well
+    model_dir=/path/to/models/
+    base_model=(
+        BaseModel:
+            eurollm_9B_base_5k=/path/to/models/EuroLLM-9B-extended
+    )
+
+    # fix these!
+    model_type=LlamaForCausalLM
+    tokenizer_type=LlamaTokenizerFast
+
+    training_data_dir=/path/to/training/
+    validation_data_dir=/path/to/valid/
+    training_data=(
+        TokenizerSeed:
+            a=/training-data/a.jsonl
+    )
+    validation_data=(
+        TokenizerSeed:
+            a=/validation-data/a.jsonl
+    )
+
+    sequence_len=(SequenceLength: 2048)
+
+    dataset_processes=64
+
+    image=/gpfs/projects/epor32/bpop/axolotl-12.2-cuda-12.4.sif
+    hf_cache=/path/to/hf-cache/
+    tmp_dir=/path/to/tmp/
+    deepspeed_config="/path/to/configs/zero_stage3.json"
+
+    gradient_accumulation_steps=(GradientAccumulationSteps: 18)
+    micro_batch_size=(MicroBatchSize: 8)
+    eval_batch_size=(EvalBatchSize: 8)
+    num_epochs=(NumEpochs: 10)
+    learning_rate=(LearningRate: 1e-6 1e-5 1e-4)
+    train_on_inputs=(TrainOnInputs: false true)
+    optimizer=(Optimizer: adamw_torch_fused)
+    lr_scheduler=(LRScheduler: cosine constant_with_warmup)
+
+    warmup_steps=(WarmupSteps: 100)
+    eval_steps=(EvalSteps: 50)
+    save_steps=(SaveSteps: 50)
+    weight_decay=(WeightDecay: 0.01)
+    max_grad_norm=(MaxGradNorm: 0.5 0.25 0.125)
+    embedding_lr_scale=(EmbeddingLRScale: 1.0 10.0 100.0 1000.0)
+
+    eval_sample_packing=(EvalSamplePacking: true)
+}
